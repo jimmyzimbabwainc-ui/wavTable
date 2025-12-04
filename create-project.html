@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Create Project</title>
+<style>
+    body {
+        background: #1a1a1a;
+        color: white;
+        font-family: Arial;
+        margin: 0;
+        display: flex;
+        height: 100vh;
+    }
+
+    .left {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #cover {
+        width: 260px;
+        height: 260px;
+        background: #333;
+        border-radius: 18px;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        transition: 0.2s;
+        border: 2px solid rgba(255,255,255,0.1);
+    }
+
+    #cover:hover {
+        transform: scale(0.96);
+        box-shadow: 0 0 18px rgba(255,255,255,0.25);
+    }
+
+    #cover img {
+        width: 100%; height: 100%; object-fit: cover;
+    }
+
+    .right {
+        flex: 1;
+        padding-right: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 18px;
+    }
+
+    input, button {
+        padding: 12px;
+        border-radius: 12px;
+        border: none;
+        outline: none;
+        background: #2c2c2c;
+        color: white;
+        font-size: 16px;
+        transition: 0.2s;
+        cursor: pointer;
+    }
+
+    input:hover, button:hover {
+        transform: scale(0.96);
+        box-shadow: 0 0 18px rgba(255,255,255,0.25);
+    }
+
+    #audioList {
+        background: #2a2a2a;
+        padding: 12px;
+        border-radius: 12px;
+        height: 160px;
+        overflow-y: auto;
+    }
+
+    /* Bottom bar */
+    #bottomBar {
+        position: fixed;
+        bottom: -120px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        height: 90px;
+        background: #111;
+        border-radius: 20px 20px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px;
+        transition: 0.35s ease;
+        box-shadow: 0 0 20px rgba(255,255,255,0.15);
+    }
+
+    #bottomBar.show {
+        bottom: 0;
+    }
+
+    #trackName {
+        font-size: 18px;
+        opacity: 0.8;
+    }
+
+    #timeline {
+        width: 60%;
+    }
+</style>
+</head>
+<body>
+
+<div class="left">
+    <div id="cover"><span>Tap to add cover</span></div>
+</div>
+
+<div class="right">
+    <input type="text" id="projectName" placeholder="Project Name" />
+    <input type="file" id="addAudio" accept="audio/*" />
+    <div id="audioList"></div>
+    <button id="playInOrder">Play In Order</button>
+</div>
+
+<input id="coverInput" type="file" accept="image/*" style="display:none;" />
+<audio id="player"></audio>
+
+<div id="bottomBar">
+    <div id="trackName">No Track</div>
+    <input type="range" id="timeline" min="0" max="100" value="0" />
+    <button id="playPause">Play</button>
+</div>
+
+<script>
+let audioFiles = [];
+const player = document.getElementById("player");
+const bottomBar = document.getElementById("bottomBar");
+const playPause = document.getElementById("playPause");
+const timeline = document.getElementById("timeline");
+const trackName = document.getElementById("trackName");
+
+// Cover selection
+const cover = document.getElementById("cover");
+const coverInput = document.getElementById("coverInput");
+
+cover.onclick = () => coverInput.click();
+
+coverInput.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    cover.innerHTML = `<img src="${url}">`;
+};
+
+// Add audio file
+const addAudio = document.getElementById("addAudio");
+const audioList = document.getElementById("audioList");
+
+addAudio.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    audioFiles.push({ name: file.name, url });
+
+    const div = document.createElement("div");
+    div.style.padding = "6px 0";
+    div.textContent = file.name;
+    div.style.cursor = "pointer";
+    div.onclick = () => playTrack(url, file.name);
+
+    audioList.appendChild(div);
+};
+
+function playTrack(url, name) {
+    player.src = url;
+    trackName.textContent = name;
+    player.play();
+    playPause.textContent = "Pause";
+    bottomBar.classList.add("show");
+}
+
+playPause.onclick = () => {
+    if (player.paused) {
+        player.play();
+        playPause.textContent = "Pause";
+    } else {
+        player.pause();
+        playPause.textContent = "Play";
+    }
+};
+
+player.ontimeupdate = () => {
+    timeline.value = (player.currentTime / player.duration) * 100;
+};
+
+timeline.oninput = () => {
+    player.currentTime = (timeline.value / 100) * player.duration;
+};
+</script>
+</body>
+</html>
