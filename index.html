@@ -1,323 +1,45 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Audio Project</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>wavTable</title>
+  <style>
     body {
-        background-color: #2b2b2b;
-        margin: 0;
-        font-family: Arial, sans-serif;
-        color: white;
-        display: flex;
-        justify-content: center;
-        min-height: 100vh;
+      margin: 0;
+      background: #0a0a0a;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
     }
-
-    .container {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        padding-top: 30px;
-        width: 100%;
+    .menu {
+      text-align: center;
     }
-
-    /* Universal press-down */
-    .press {
-        transition: transform 0.1s ease;
-        cursor: pointer;
+    .menu button {
+      display: block;
+      margin: 20px auto;
+      padding: 20px 40px;
+      font-size: 24px;
+      background: #1a1a1a;
+      border: 2px solid #444;
+      border-radius: 12px;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
     }
-    .press:hover {
-        transform: scale(0.97);
+    .menu button:hover {
+      background: #333;
+      transform: scale(1.05);
     }
-
-    /* Inputs */
-    #projectName {
-        width: 220px;
-        padding: 8px;
-        font-size: 16px;
-        margin-bottom: 25px;
-        text-align: center;
-        border-radius: 8px;
-        border: 1px solid #555;
-        background: #3b3b3b;
-        color: white;
-    }
-
-    /* Cover Art */
-    #coverContainer {
-        width: 220px;
-        height: 220px;
-        background: #444;
-        border-radius: 12px;
-        overflow: hidden;
-        margin-bottom: 20px;
-    }
-    #coverImage {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: none;
-    }
-
-    /* Buttons */
-    button {
-        border-radius: 8px;
-        border: 1px solid #555;
-        background: #3b3b3b;
-        color: white;
-        padding: 8px 12px;
-        margin-bottom: 12px;
-    }
-
-    /* Audio blocks */
-    .audioBlock {
-        width: 220px;
-        border: 1px solid #555;
-        background: #3b3b3b;
-        border-radius: 8px;
-        padding: 10px;
-        margin-top: 15px;
-    }
-    .audioPlayer {
-        width: 100%;
-        margin-top: 10px;
-    }
-
-    /* Mini Bar */
-    #miniBarWrapper {
-        position: fixed;
-        bottom: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 100%;
-        max-width: 90%;
-        display: flex;
-        justify-content: center;
-        pointer-events: none;
-        z-index: 1000;
-    }
-
-    #miniBar {
-        width: 300px;
-        height: 50px;
-        background: #3b3b3b;
-        border-radius: 25px;
-        display: flex;
-        align-items: center;
-        padding: 0 15px;
-        box-shadow: 0 0 10px rgba(0,0,0,0.5);
-        justify-content: space-between;
-        pointer-events: auto;
-    }
-
-    #playPauseBtn {
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        background: #2b2b2b;
-        border: 1px solid #555;
-        color: white;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-
-    /* Flyout menu */
-    #flyout {
-        position: fixed;
-        bottom: 80px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 320px;
-        max-width: 90%;
-        height: 100px;
-        background: #444;
-        border-radius: 12px;
-        padding: 10px;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        color: white;
-        box-shadow: 0 0 15px rgba(0,0,0,0.6);
-    }
-
-    #timeline {
-        width: 100%;
-        margin-bottom: 10px;
-    }
-
-    .flyBtn {
-        padding: 6px 12px;
-        border-radius: 6px;
-        border: 1px solid #555;
-        background: #3b3b3b;
-        color: white;
-    }
-</style>
+  </style>
 </head>
 <body>
-
-<div class="container">
-    <h2 id="projectTitle">New Project</h2>
-
-    <input id="projectName" class="press" type="text" value="New Project">
-
-    <!-- Hidden cover upload -->
-    <input type="file" id="coverUpload" accept="image/*" style="display:none;">
-
-    <!-- Cover Art -->
-    <div id="coverContainer" class="press">
-        <img id="coverImage">
-    </div>
-
-    <button id="addAudio" class="press">+ Add Audio</button>
-    <button id="playAll" class="press">▶ Play All in Order</button>
-
-    <div id="audioList"></div>
-</div>
-
-<!-- Mini Bar -->
-<div id="miniBarWrapper">
-    <div id="miniBar" class="press">
-        <span id="miniTitle" style="flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Now Playing</span>
-        <span id="miniTime" style="margin-right:10px;">0:00</span>
-        <button id="playPauseBtn" class="press">▶</button>
-    </div>
-</div>
-
-<!-- Flyout -->
-<div id="flyout">
-    <input type="range" id="timeline" value="0" min="0" max="100">
-    <div style="display:flex; justify-content:space-between; width:100%;">
-        <button id="prevTrack" class="flyBtn press">⏮ Previous</button>
-        <button id="nextTrack" class="flyBtn press">Next ⏭</button>
-    </div>
-</div>
-
-<script>
-// Project title sync
-const title = document.getElementById("projectTitle");
-const nameInput = document.getElementById("projectName");
-nameInput.addEventListener("input", ()=> title.textContent = nameInput.value || "New Project");
-
-// Cover art
-const coverContainer = document.getElementById("coverContainer");
-const coverUpload = document.getElementById("coverUpload");
-coverContainer.onclick = ()=> coverUpload.click();
-coverUpload.onchange = ()=>{
-    const file = coverUpload.files[0];
-    if(file){
-        const img = document.getElementById("coverImage");
-        img.src = URL.createObjectURL(file);
-        img.style.display = "block";
-    }
-};
-
-// Audio list
-let audioPlayers = [];
-let currentAudioIndex = 0;
-
-document.getElementById("addAudio").onclick = ()=>{
-    const block = document.createElement("div");
-    block.className = "audioBlock";
-
-    const fileInput = document.createElement("input");
-    fileInput.type = "file";
-    fileInput.accept = "audio/*";
-
-    const audio = document.createElement("audio");
-    audio.controls = true;
-    audio.className = "audioPlayer";
-
-    const btn = document.createElement("button");
-    btn.textContent = "Play This";
-    btn.className = "press";
-
-    fileInput.onchange = ()=>{
-        const f = fileInput.files[0];
-        if(f) audio.src = URL.createObjectURL(f);
-    };
-
-    btn.onclick = ()=> audio.play();
-
-    block.appendChild(fileInput);
-    block.appendChild(audio);
-    block.appendChild(btn);
-
-    document.getElementById("audioList").appendChild(block);
-
-    audioPlayers.push(audio);
-
-    audio.addEventListener("play", ()=> showMini(audio));
-};
-
-// Sequential play
-document.getElementById("playAll").onclick = async ()=>{
-    for (let audio of audioPlayers){
-        if(!audio.src) continue;
-        currentAudioIndex = audioPlayers.indexOf(audio);
-        showMini(audio);
-        await audio.play();
-        await new Promise(res=> audio.onended = res);
-    }
-};
-
-// Mini bar + flyout
-const miniBar = document.getElementById("miniBar");
-const miniTime = document.getElementById("miniTime");
-const miniTitle = document.getElementById("miniTitle");
-const playPauseBtn = document.getElementById("playPauseBtn");
-const flyout = document.getElementById("flyout");
-const timeline = document.getElementById("timeline");
-
-function showMini(audio){
-    miniTitle.textContent = audio.src.split("/").pop();
-    playPauseBtn.textContent = audio.paused ? "▶" : "⏸";
-}
-
-// Clicking mini bar opens flyout
-miniBar.onclick = e=>{
-    if(e.target !== playPauseBtn){
-        flyout.style.display = flyout.style.display === "flex" ? "none" : "flex";
-    }
-};
-
-// Play/pause button
-playPauseBtn.onclick = e=>{
-    e.stopPropagation();
-    const audio = audioPlayers[currentAudioIndex];
-    if(!audio) return;
-    if(audio.paused) audio.play();
-    else audio.pause();
-};
-
-// Previous/Next
-document.getElementById("prevTrack").onclick = ()=>{
-    if(currentAudioIndex > 0){
-        audioPlayers[currentAudioIndex].pause();
-        currentAudioIndex--;
-        audioPlayers[currentAudioIndex].play();
-    }
-};
-
-document.getElementById("nextTrack").onclick = ()=>{
-    if(currentAudioIndex < audioPlayers.length - 1){
-        audioPlayers[currentAudioIndex].pause();
-        currentAudioIndex++;
-        audioPlayers[currentAudioIndex].play();
-    }
-};
-
-// Timeline scrub
-timeline.oninput = ()=>{
-    const audio = audioPlayers[currentAudioIndex];
-    if(!audio) return;
-    audio.currentTime = (timeline.value / 100) * audio.duration;
-};
-</script>
-
+  <div class="menu">
+    <button onclick="location.href='create-project.html'">Create Project</button>
+    <button onclick="location.href='upload-single.html'">Upload Single File</button>
+  </div>
 </body>
 </html>
